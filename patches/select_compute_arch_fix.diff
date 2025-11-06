@@ -1,0 +1,41 @@
+--- a/cmake/Modules_CUDA_fix/upstream/FindCUDA/select_compute_arch.cmake
++++ b/cmake/Modules_CUDA_fix/upstream/FindCUDA/select_compute_arch.cmake
+@@ -79,6 +79,15 @@ if(NOT CUDA_VERSION VERSION_LESS "12.0")
+   list(REMOVE_ITEM CUDA_ALL_GPU_ARCHITECTURES "3.5")
+ endif()
+ 
++# === Begin Blackwell (sm_120) CUDA Architecture Support ===
++# NVIDIA Blackwell architecture corresponds to CUDA compute capability 12.0 (sm_120).
++# This architecture is not yet supported natively in official PyTorch builds,
++# so we manually append it here to enable compilation for RTX 5080/5090 GPUs.
++if(NOT CUDA_VERSION VERSION_LESS "12.8")
++  list(APPEND CUDA_KNOWN_GPU_ARCHITECTURES "Blackwell")
++  list(APPEND CUDA_COMMON_GPU_ARCHITECTURES "12.0")
++  list(APPEND CUDA_ALL_GPU_ARCHITECTURES "12.0")
++endif()
++# === End Blackwell support patch ===
++
+ ################################################################################################
+ # A function for automatic detection of GPUs installed  (if autodetection is enabled)
+ # Usage:
+@@ -197,7 +206,7 @@ function(CUDA_SELECT_NVCC_ARCH_FLAGS out_variable)
+     if(arch_name MATCHES "(.*)\\+PTX$")
+       set(add_ptx TRUE)
+       set(arch_name ${CMAKE_MATCH_1})
+     endif()
+-    if(arch_name MATCHES "^([0-9]\\.[0-9]a?(\\([0-9]\\.[0-9]\\))?)$")
++    if(arch_name MATCHES "^([0-9]+\\.[0-9]a?(\\([0-9]+\\.[0-9]\\))?)$")
+       set(arch_bin ${CMAKE_MATCH_1})
+       set(arch_ptx ${arch_bin})
+     else()
+@@ -234,6 +243,9 @@ function(CUDA_SELECT_NVCC_ARCH_FLAGS out_variable)
+       elseif(${arch_name} STREQUAL "Hopper")
+         set(arch_bin 9.0)
+         set(arch_ptx 9.0)
++      elseif(${arch_name} STREQUAL "Blackwell")
++        set(arch_bin 12.0)
++        set(arch_ptx 12.0)
+       else()
+         message(SEND_ERROR "Unknown CUDA Architecture Name ${arch_name} in CUDA_SELECT_NVCC_ARCH_FLAGS")
+       endif()
+

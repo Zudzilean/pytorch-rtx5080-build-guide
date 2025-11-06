@@ -1,0 +1,39 @@
+# Build outputs
+build_output.txt
+*.log
+
+# PyTorch source (too large for git)
+pytorch/
+pytorch-rtx5080-support/
+
+# Build artifacts
+build/
+.setuptools-cmake-build/
+*.egg-info/
+dist/
+*.whl
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+
